@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* ── Email response clean typography ── */
+.email-response {
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: inherit;
+}
+
+.email-response p {
+  margin-bottom: 14px;
+  line-height: 1.8;
+}
+
+.email-response p:last-child {
+  margin-bottom: 0;
+}
+
+/* Numbered steps */
+.email-response ol {
+  list-style-type: decimal;
+  padding-left: 22px;
+  margin-top: 4px;
+  margin-bottom: 16px;
+}
+
+.email-response ol li {
+  margin-bottom: 8px;
+  line-height: 1.75;
+  padding-left: 4px;
+}
+
+/* Bullet points */
+.email-response ul {
+  list-style-type: disc;
+  padding-left: 22px;
+  margin-top: 4px;
+  margin-bottom: 16px;
+}
+
+.email-response ul li {
+  margin-bottom: 6px;
+  line-height: 1.75;
+  padding-left: 4px;
+}
+
+/* Bold — only UI labels and key terms */
+.email-response strong {
+  font-weight: 600;
+}
+
+/* Headings inside response */
+.email-response h1,
+.email-response h2,
+.email-response h3 {
+  font-weight: 600;
+  margin-bottom: 10px;
+  margin-top: 4px;
+}

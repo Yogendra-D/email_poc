@@ -1,0 +1,62 @@
+{
+  "Profile": {
+    "url": "https://www.mstock.com/trading-account",
+    "description": "Update personal details like name, email, mobile number, address"
+  },
+  "KYC": {
+    "url": "https://www.mstock.com/open-demat-account",
+    "description": "KYC verification, KYC status, KYC update, document upload"
+  },
+  "Bank Account": {
+    "url": "https://www.mstock.com/trading-account",
+    "description": "Add or update bank account, IFSC code, account number"
+  },
+  "Portfolio": {
+    "url": "https://www.mstock.com/equity-trading",
+    "description": "View holdings, portfolio value, P&L, stocks held"
+  },
+  "Orders": {
+    "url": "https://www.mstock.com/equity-trading",
+    "description": "Buy or sell orders, order history, pending orders, order status"
+  },
+  "Funds": {
+    "url": "https://www.mstock.com/margin-trading-facility",
+    "description": "Add funds, withdraw money, fund transfer, margin"
+  },
+  "Mutual Funds": {
+    "url": "https://www.mstock.com/mutual-fund-investments",
+    "description": "Invest in mutual funds, SIP, lumpsum, redeem mutual funds"
+  },
+  "Demat Account": {
+    "url": "https://www.mstock.com/open-demat-account",
+    "description": "Demat account details, DP ID, BO ID, account opening"
+  },
+  "Nomination": {
+    "url": "https://www.mstock.com/trading-account",
+    "description": "Add or update nominee details"
+  },
+  "Reports": {
+    "url": "https://www.mstock.com/downloads",
+    "description": "Contract notes, tax P&L report, transaction history, ledger"
+  },
+  "Settings": {
+    "url": "https://www.mstock.com/trading-account",
+    "description": "App settings, notifications, password change, security"
+  },
+  "Support": {
+    "url": "https://www.mstock.com/contact-us",
+    "description": "Raise ticket, complaint, grievance, contact support"
+  },
+  "IPO": {
+    "url": "https://www.mstock.com/ipo",
+    "description": "Apply for IPO, IPO status, IPO allotment, UPI mandate"
+  },
+  "Margin": {
+    "url": "https://www.mstock.com/margin-trading-facility",
+    "description": "Margin trading, margin pledge, margin utilisation"
+  },
+  "Login": {
+    "url": "https://www.mstock.com/faqs",
+    "description": "Login issues, forgot password, OTP not received, account locked"
+  }
+}

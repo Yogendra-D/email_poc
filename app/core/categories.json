@@ -1,0 +1,62 @@
+{
+  "KYC": {
+    "keywords": ["kyc", "know your customer", "kyc update", "kyc verification", "kyc status", "e-kyc", "kyc pending", "kyc rejected", "kyc complete", "kyc done", "aadhaar", "pan card", "identity proof", "address proof", "kyc document"],
+    "search_boost": "KYC verification aadhaar PAN identity proof document update"
+  },
+  "Account": {
+    "keywords": ["open account", "close account", "account closure", "demat account", "trading account", "account opening", "account details", "account number", "reactivate account", "freeze account", "dormant account", "close demat", "terminate account", "stop trading", "want to leave", "not satisfied", "switch broker"],
+    "search_boost": "demat account trading account opening closing reactivation"
+  },
+  "Profile": {
+    "keywords": ["mobile number", "email id", "email address", "update mobile", "change mobile", "update email", "change email", "address change", "update address", "name change", "profile update", "contact details", "personal details"],
+    "search_boost": "profile update mobile number email address contact details change"
+  },
+  "Bank": {
+    "keywords": ["bank account", "add bank", "bank details", "bank update", "change bank", "bank modification", "ifsc", "account number", "cancelled cheque", "bank statement", "primary bank", "default bank", "bank linked"],
+    "search_boost": "bank account add update IFSC primary default modification"
+  },
+  "Funds": {
+    "keywords": ["add funds", "withdraw funds", "fund transfer", "withdraw money", "transfer money", "upi", "netbanking", "neft", "rtgs", "imps", "fund withdrawal", "payout", "available balance", "ledger balance", "settlement"],
+    "search_boost": "fund transfer add withdraw UPI netbanking NEFT payout balance settlement"
+  },
+  "Orders": {
+    "keywords": ["place order", "buy shares", "sell shares", "order status", "pending order", "cancel order", "modify order", "order book", "trade", "intraday", "delivery", "cnc", "mis", "sl order", "stop loss", "limit order", "market order", "gtt", "bracket order", "basket order", "order failed", "order rejected"],
+    "search_boost": "order buy sell trade intraday delivery limit market stop loss GTT"
+  },
+  "MTF": {
+    "keywords": ["mtf", "margin trading", "pay later", "margin trading facility", "margin funding", "emargin", "leverage", "4x investment", "margin call", "margin shortfall", "margin pledge", "unpledge"],
+    "search_boost": "MTF margin trading facility pay later leverage 4x funding pledge"
+  },
+  "Mutual_Funds": {
+    "keywords": ["mutual fund", "sip", "lumpsum", "nav", "scheme", "amc", "redemption", "folio", "switch fund", "sip cancel", "sip pause", "sip amount", "elss", "liquid fund", "debt fund", "equity fund"],
+    "search_boost": "mutual fund SIP NAV redemption scheme AMC folio switch"
+  },
+  "IPO": {
+    "keywords": ["ipo", "initial public offering", "ipo apply", "ipo allotment", "ipo subscription", "ipo listing", "asba", "ipo refund", "ipo bid", "ipo status", "upcoming ipo"],
+    "search_boost": "IPO apply allotment subscription ASBA listing bid status"
+  },
+  "Derivatives": {
+    "keywords": ["futures", "options", "f&o", "fno", "derivative", "call option", "put option", "expiry", "strike price", "premium", "open interest", "rollover", "segment activation", "derivative segment"],
+    "search_boost": "futures options F&O derivative call put expiry strike premium"
+  },
+  "Nominee": {
+    "keywords": ["nominee", "add nominee", "update nominee", "nomination", "nominee details", "beneficiary"],
+    "search_boost": "nominee nomination add update beneficiary details"
+  },
+  "Reports": {
+    "keywords": ["contract note", "p&l", "profit loss", "tax report", "statement", "ledger statement", "holding statement", "annual report", "capital gains", "itr", "tax filing", "download statement"],
+    "search_boost": "contract note PnL tax statement capital gains ITR download report"
+  },
+  "Technical": {
+    "keywords": ["app not working", "login issue", "cannot login", "password reset", "forgot password", "app crash", "otp not received", "otp issue", "biometric", "two factor", "2fa", "app error", "server error", "not loading"],
+    "search_boost": "login OTP password reset app error technical issue biometric"
+  },
+  "Charges": {
+    "keywords": ["brokerage", "charges", "fees", "amc charges", "dp charges", "transaction charges", "gst", "stamp duty", "stt", "pricing", "free", "demat charges", "maintenance charges"],
+    "search_boost": "brokerage charges fees AMC DP transaction GST pricing"
+  },
+  "General": {
+    "keywords": [],
+    "search_boost": "m.Stock Mirae Asset trading investing helpdesk support"
+  }
+}
