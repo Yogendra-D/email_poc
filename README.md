@@ -5,12 +5,7 @@ This project is a state-of-the-art AI-driven email and query analyzer for **m.St
 
 ---
 
-<<<<<<< HEAD
-## Start Backend
-uvicorn api:app --host 0.0.0.0 --port 8002 --reload
-=======
-##  Key Features
->>>>>>> e162d33 (README added)
+## 🚀 Key Features
 
 * **Multi-Intent & Sentiment Analysis**: Automatically detects customer sentiment (Angry, Sad, Frustrated, Normal, Happy) and classifies query categories.
 * **Full Multilingual Support**: Detects and translates queries in all 22 official Indian languages (Hindi, Tamil, Marathi, Telugu, etc.) plus major world languages. It translates the query to English for optimal database search and generates a dual-language (Native + English) response.
@@ -26,7 +21,7 @@ uvicorn api:app --host 0.0.0.0 --port 8002 --reload
 
 ---
 
-##  Project Directory Structure
+## 📂 Project Directory Structure
 
 ```text
 ├── api.py                    # Main FastAPI backend server & endpoints
