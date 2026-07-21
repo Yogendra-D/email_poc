@@ -369,5 +369,54 @@ Go to: `http://localhost:5173`
 Go to: `http://localhost:8002/docs`
 
 ---
+### To see a flowchart of the workflow (https://mermaid.live/)
+paste this :
+
+flowchart TD
+    A([User submits query on Frontend]) --> B{Redis Cache Hit?}
+
+    B -- YES --> C([Serve cached answer instantly\nScore: 100, skip all scoring])
+    B -- NO --> D[Step 1: Heuristic Reward Scorer\nCalculates score out of 100]
+
+    D --> E{Heuristic Score ≥ 95?}
+
+    E -- YES --> F([Skip LLM Judge\nTrust heuristic result])
+    E -- NO --> G[Step 2: LLM Judge\nStrict AI review of drafted response]
+
+    G --> H{Judge Passes?\nScore ≥ 70, Grounded, No Hallucination}
+
+    H -- FAIL --> I[Mark: needs_rewrite = True\nreview_gate_failed = True]
+    H -- PASS --> J[Merge Scores\nFinal = Heuristic×0.6 + Judge×0.4]
+
+    F --> J
+    I --> J
+
+    J --> K{Final Score ≥ 65?\nGrounding ≥ 18?\nHallucination = low?}
+
+    K -- NO --> L[Safe Fallback Mode\nServe retrieval-only answer\nfrom FAQ + scraped context]
+    K -- YES --> M{needs_rewrite = True?}
+
+    M -- YES --> N[LLM rewrites answer\nusing RLHF feedback + corrections]
+    M -- NO --> O([Serve original drafted answer])
+
+    N --> P([Serve rewritten answer])
+
+    O --> Q{Final Score ≥ 70?}
+    P --> Q
+
+    Q -- YES --> R[(Store answer in Redis Cache\nTTL: 24 hours)]
+    Q -- NO --> S([Skip caching])
+
+    R --> T([User sees answer on Frontend])
+    S --> T
+    L --> T
+
+    T --> U{User submits Feedback\nRating + Approve/Edit/Reject}
+
+    U -- Rating ≥ 3 & Approved --> V[(Save to feedback.json\nSave to reward_dataset.jsonl\nas CHOSEN example)]
+    U -- Rating < 3 or Rejected --> W[(Save to feedback.json\nSave to reward_dataset.jsonl\nas REJECTED example\nInvalidate Redis Cache)]
+
+    V --> X[(Semantic Memory:\nApproved answer stored in Milvus\nfor future similar queries)]
+    W --> Y[(Semantic Memory:\nRejected pattern stored in Milvus\nfor avoidance in future)]
 
 *Document prepared: July 21, 2026 | m.Stock AI Email Analyser — RLHF Handover*
