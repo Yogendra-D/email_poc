@@ -12,7 +12,7 @@ except Exception:
 
 _PAGE_NAMES = list(DEEP_LINKS.keys())  # e.g. ["Profile", "KYC", "Bank Account", ...]
 
-load_dotenv()
+load_dotenv(override=True)
 
 azure_api_key = os.getenv("API_Key")
 azure_endpoint = os.getenv("End_point")
@@ -73,7 +73,13 @@ def analyze_email_content(email_content=None,contract_note_text=None,subject=Non
                     "multi_lingual": {
                         "type": "string",
                         "enum": ["Yes", "No"],
-                        "description": "Indicates if the email contains content in more than one language."
+                        "description": (
+                            "Indicates if the email or query is written in any non-English language. "
+                            "Return 'Yes' if the content is written in Hindi, Tamil, Telugu, Marathi, "
+                            "Bengali, Kannada, Malayalam, Gujarati, Punjabi, Urdu, or ANY other language "
+                            "that is not English — even if only one language is used. "
+                            "Return 'No' ONLY if the content is entirely in English."
+                        )
                     },
                     "relevant_page": {
                         "type": "string",
@@ -245,6 +251,12 @@ def _build_lang_instruction(multi_lingual, detected_language):
     if multi_lingual != "Yes" or not detected_language:
         return ""
     lang = detected_language.strip()
+    # Translation is applied after quality review in retrieval_service, so generation
+    # remains a single canonical English reply.
+    return (
+        f"IMPORTANT: The customer wrote in {lang}. Generate one complete canonical response "
+        "in English only. Do not create a translated or duplicate section."
+    )
     is_hinglish = "hinglish" in lang.lower() or "hindi-english" in lang.lower() or "code-mix" in lang.lower()
     if is_hinglish:
         # Mixed script — English first, then Hindi translation
@@ -432,6 +444,30 @@ STRICT RULES:
 - Avoid generic filler, speculation, or unsupported policy claims.
 - If the user's query is vague or too broad, do not guess a process or policy; ask for the exact issue instead.
 """
+
+    # Bilingual formatting is applied after final quality review in retrieval_service.
+    # Keep the generation pass canonical and English-only.
+    if False and multi_lingual == "Yes" and detected_language and detected_language.lower() not in ("english", ""):
+        lang = detected_language.strip()
+        is_hinglish = "hinglish" in lang.lower() or "hindi-english" in lang.lower() or "code-mix" in lang.lower()
+        if is_hinglish:
+            system_content += (
+                f"\n\nLANGUAGE RULE (MANDATORY): The customer wrote in Hinglish (Hindi-English mixed). "
+                f"You MUST write the FULL response TWICE: "
+                f"First the COMPLETE response in English, then the COMPLETE response in Hindi. "
+                f"Separate the two with a line containing only: ---\n"
+                f"Do NOT skip or shorten either section."
+            )
+        else:
+            system_content += (
+                f"\n\nLANGUAGE RULE (MANDATORY): The customer wrote in {lang}. "
+                f"You MUST write the FULL response TWICE: "
+                f"FIRST write the COMPLETE response in {lang}, "
+                f"THEN write the COMPLETE response in English. "
+                f"Separate the two sections with a line containing only: ---\n"
+                f"The {lang} section MUST come first and be fully complete — do NOT summarise or shorten it. "
+                f"Do NOT skip either section."
+            )
 
 
 

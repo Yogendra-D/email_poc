@@ -58,7 +58,7 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8001:8001"
+      - "8002:8001"
     env_file:
       - .env
     environment:

@@ -5,7 +5,7 @@ Caches GPT answers by semantic similarity of the query.
 Falls back silently if Redis is unavailable so the app always works.
 
 Cache key:  qa:<index>
-Cache TTL:  24 hours (configurable via REDIS_CACHE_TTL_SECONDS env var)
+Cache TTL:  60 days (configurable via REDIS_CACHE_TTL_SECONDS env var)
 Threshold:  0.88 cosine similarity to count as a cache hit
 """
 
@@ -24,8 +24,9 @@ except ImportError:
     _redis_available = False
     logger.warning("redis-py not installed — caching disabled.")
 
-# How long to keep a cached answer (default 24 h)
-_TTL = int(os.getenv("REDIS_CACHE_TTL_SECONDS", 86400))
+# How long to keep a cached answer (default 60 days).
+# Redis removes each entry automatically when this TTL expires.
+_TTL = int(os.getenv("REDIS_CACHE_TTL_SECONDS", 60 * 24 * 60 * 60))
 # Minimum cosine similarity to count as a cache hit
 _THRESHOLD = float(os.getenv("REDIS_CACHE_THRESHOLD", 0.84))
 

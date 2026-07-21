@@ -6,7 +6,7 @@ from loguru import logger
 from openai import AzureOpenAI
 from pymilvus import MilvusClient
 from app.core.model_singleton import get_embed_model
-from app.core.lang_trans import add_lang_support
+from app.core.lang_trans import add_lang_support, translate_support_response
 from app.core.limit import EmailRateLimiter
 from app.core.prompt import analyze_email_content, format_grounded_answer, generate_dynamic_response, judge_response
 from app.core.reddis import qa_cache
@@ -14,7 +14,7 @@ from app.core.reward_service import build_reward_feedback, merge_judge_result, n
 from app.core.semantic_memory_service import search_semantic_memory
 
 
-load_dotenv()
+load_dotenv(override=True)
 azure_api_key = os.getenv("API_Key")
 azure_endpoint = os.getenv("End_point")
 azure_api_version = os.getenv("API_version")
@@ -30,6 +30,83 @@ COLLECTION = "mirae_chunks"
 rate_limiter = EmailRateLimiter()
 
 
+def _guess_language_from_script(text: str) -> str:
+    """
+    Detect language from Unicode script ranges without any API call.
+    Used as a fallback when LLM-based detection fails.
+    Covers all major Indian scripts + common world scripts.
+    """
+    counts: dict[str, int] = {
+        "Devanagari": 0, "Bengali": 0, "Tamil": 0, "Telugu": 0,
+        "Kannada": 0, "Malayalam": 0, "Gujarati": 0, "Gurmukhi": 0,
+        "Odia": 0, "Arabic": 0, "Sinhala": 0, "Thai": 0,
+        "Burmese": 0, "Khmer": 0, "CJK": 0, "Cyrillic": 0,
+        "Greek": 0, "Hebrew": 0,
+    }
+    for ch in text:
+        cp = ord(ch)
+        if 0x0900 <= cp <= 0x097F:
+            counts["Devanagari"] += 1
+        elif 0x0980 <= cp <= 0x09FF:
+            counts["Bengali"] += 1
+        elif 0x0B80 <= cp <= 0x0BFF:
+            counts["Tamil"] += 1
+        elif 0x0C00 <= cp <= 0x0C7F:
+            counts["Telugu"] += 1
+        elif 0x0C80 <= cp <= 0x0CFF:
+            counts["Kannada"] += 1
+        elif 0x0D00 <= cp <= 0x0D7F:
+            counts["Malayalam"] += 1
+        elif 0x0A80 <= cp <= 0x0AFF:
+            counts["Gujarati"] += 1
+        elif 0x0A00 <= cp <= 0x0A7F:
+            counts["Gurmukhi"] += 1
+        elif 0x0B00 <= cp <= 0x0B7F:
+            counts["Odia"] += 1
+        elif 0x0600 <= cp <= 0x06FF:
+            counts["Arabic"] += 1
+        elif 0x0D80 <= cp <= 0x0DFF:
+            counts["Sinhala"] += 1
+        elif 0x0E00 <= cp <= 0x0E7F:
+            counts["Thai"] += 1
+        elif 0x1000 <= cp <= 0x109F:
+            counts["Burmese"] += 1
+        elif 0x1780 <= cp <= 0x17FF:
+            counts["Khmer"] += 1
+        elif (0x4E00 <= cp <= 0x9FFF) or (0x3040 <= cp <= 0x30FF) or (0xAC00 <= cp <= 0xD7AF):
+            counts["CJK"] += 1
+        elif 0x0400 <= cp <= 0x04FF:
+            counts["Cyrillic"] += 1
+        elif 0x0370 <= cp <= 0x03FF:
+            counts["Greek"] += 1
+        elif 0x0590 <= cp <= 0x05FF:
+            counts["Hebrew"] += 1
+
+    dominant = max(counts, key=counts.get)
+    if counts[dominant] == 0:
+        return "Unknown"
+
+    script_to_lang = {
+        "Devanagari": "Hindi",
+        "Bengali": "Bengali",
+        "Tamil": "Tamil",
+        "Telugu": "Telugu",
+        "Kannada": "Kannada",
+        "Malayalam": "Malayalam",
+        "Gujarati": "Gujarati",
+        "Gurmukhi": "Punjabi",
+        "Odia": "Odia",
+        "Arabic": "Arabic",
+        "Sinhala": "Sinhala",
+        "Thai": "Thai",
+        "Burmese": "Burmese",
+        "Khmer": "Khmer",
+        "CJK": "Chinese (Simplified)",
+        "Cyrillic": "Russian",
+        "Greek": "Greek",
+        "Hebrew": "Hebrew",
+    }
+    return script_to_lang.get(dominant, "Unknown")
 
 def _ensure_collection_loaded(timeout: int = 30) -> bool:
     """
@@ -403,7 +480,11 @@ def build_answer(
     # --- Redis cache check -------------------------------------------------
     # Only cache pure-text queries (no files). Skip cache if multimodal input.
     _cache_key = email_content or ""
-    _is_cacheable = bool(_cache_key.strip()) and not any([image_text, voice_text, pdf_text])
+    _is_cacheable = (
+        bool(_cache_key.strip())
+        and not any([image_text, voice_text, pdf_text])
+        and not any(ord(char) > 127 for char in _cache_key)
+    )
     if _is_cacheable:
         cached_answer = qa_cache.retrieve_answer(_cache_key)
         if cached_answer:
@@ -451,20 +532,32 @@ def build_answer(
     detected_language = None
     translated_email = email_content
     has_non_ascii = any(ord(c) > 127 for c in (combined_text or ""))
-    should_translate = (multi_lingual == "Yes") or has_non_ascii
+    # Always attempt detection for non-ASCII text regardless of analyze_email_content result
+    should_translate = has_non_ascii or (multi_lingual == "Yes")
+    logger.info(f"[LANG] has_non_ascii={has_non_ascii}, multi_lingual={multi_lingual}, should_translate={should_translate}")
 
     if should_translate and combined_text.strip():
         try:
             detected_language, translated_combined = add_lang_support(combined_text)
+            logger.info(f"[LANG] Detected language: {detected_language}")
             if detected_language and detected_language.lower() not in ("english",):
                 translated_email = translated_combined
-                logger.info(f"Translated from {detected_language} -> English for search.")
-                if multi_lingual != "Yes":
-                    multi_lingual = "Yes"
+                logger.info(f"[LANG] Translated from {detected_language} -> English for search.")
+                multi_lingual = "Yes"  # Force Yes for any non-English language
+                logger.info(f"[LANG] multi_lingual forced to Yes — bilingual response will be generated.")
             else:
                 detected_language = "English"
+                logger.info("[LANG] English query detected — single-language response.")
         except Exception as e:
-            logger.warning(f"Translation failed, using original text: {e}")
+            import traceback
+            logger.warning(f"[LANG] Translation/detection failed: {e}")
+            logger.warning(f"[LANG] Traceback: {traceback.format_exc()}")
+            # Fallback: if non-ASCII was detected, still mark as multilingual using a script-based guess
+            if has_non_ascii:
+                detected_language = _guess_language_from_script(combined_text)
+                multi_lingual = "Yes"
+                logger.info(f"[LANG] Fallback script detection: {detected_language}")
+
 
     raw_query = " ".join(filter(None, [translated_email, image_text, voice_text, pdf_text]))
     detected_category = _detect_category(raw_query, categories or {})
@@ -480,6 +573,13 @@ def build_answer(
             "Once you send the details, we will give you a precise m.Stock-specific response.\n\n"
             "Thanks,\nTeam Mirae Asset"
         )
+        if multi_lingual == "Yes" and detected_language and detected_language.lower() not in ("english", ""):
+            try:
+                translated_clarification = translate_support_response(clarification, detected_language)
+                if translated_clarification:
+                    clarification = f"{translated_clarification}\n\n---\n\n{clarification}"
+            except Exception as exc:
+                logger.warning("[LANG] Clarification translation failed; returning English response: {}", exc)
         return {
             "status": "success",
             "email_content": email_content,
@@ -727,6 +827,16 @@ def build_answer(
             scorecard["final_gate"] = "safe_fallback"
     else:
         scorecard["final_gate"] = "passed"
+
+    # Translate only after all quality checks and fallback logic. The original English
+    # reply is appended unchanged, so both sections always carry the same information.
+    if multi_lingual == "Yes" and detected_language and detected_language.lower() not in ("english", ""):
+        try:
+            translated_response = translate_support_response(response, detected_language)
+            if translated_response:
+                response = f"{translated_response}\n\n---\n\n{response}"
+        except Exception as exc:
+            logger.warning("[LANG] Final response translation failed; returning English response: {}", exc)
 
     result = {
         "status": "success",
