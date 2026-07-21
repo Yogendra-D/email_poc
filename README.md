@@ -11,7 +11,7 @@ playwright install
 docker compose up -d
 
 ## Start Backend
-uvicorn api:app --host 0.0.0.0 --port 8001 --reload
+uvicorn api:app --host 0.0.0.0 --port 8002 --reload
 
 ## Frontend Setup
 cd frontend
